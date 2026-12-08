@@ -1,0 +1,92 @@
+{
+  "name": "mrz-scanner-web",
+  "version": "0.1.0",
+  "description": "Read the MRZ of ID cards and passports with the browser camera. 100% client-side OCR, no server. Drop-in modal, web component, React hook and a framework-agnostic core.",
+  "keywords": [
+    "mrz",
+    "ocr",
+    "passport",
+    "id-card",
+    "cedula",
+    "icao-9303",
+    "td1",
+    "td3",
+    "camera",
+    "scanner",
+    "kyc",
+    "web-component",
+    "react",
+    "tesseract"
+  ],
+  "license": "MIT",
+  "author": "Juan Sebastian Nieto (https://github.com/jsebastian696)",
+  "homepage": "https://jsebastian696.github.io/mrz-scanner-web/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jsebastian696/mrz-scanner-web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jsebastian696/mrz-scanner-web/issues"
+  },
+  "type": "module",
+  "sideEffects": [
+    "./dist/element.js",
+    "./dist/element.cjs",
+    "./dist/mrz-scanner.global.js"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/mrz-scanner.global.js",
+  "jsdelivr": "./dist/mrz-scanner.global.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./element": {
+      "import": "./dist/element.js",
+      "require": "./dist/element.cjs"
+    },
+    "./react": {
+      "import": "./dist/react.js",
+      "require": "./dist/react.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "demo": "npm run build && node -e \"require('fs').cpSync('dist/mrz-scanner.global.js','demo/mrz-scanner.global.js')\" && npx --yes http-server demo -p 5173 -c-1",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "mrz": "^5.0.2",
+    "tesseract.js": "^7.0.0"
+  },
+  "peerDependencies": {
+    "react": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "jsdom": "^31.0.1",
+    "react": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

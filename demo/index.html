@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mrz-scanner-web · demo</title>
+  <meta name="description" content="Lee la MRZ de cédulas y pasaportes con la cámara del navegador. OCR 100 % en el cliente.">
+  <style>
+    :root{--fg:#14161a;--muted:#5d6470;--line:#e3e6ea;--bg:#fafbfc;--card:#fff;--accent:#0a7cff}
+    @media (prefers-color-scheme:dark){:root{--fg:#eef0f3;--muted:#9aa3ae;--line:#2a2f36;--bg:#0f1115;--card:#171a20;--accent:#4aa3ff}}
+    *{box-sizing:border-box}
+    body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+    main{max-width:880px;margin:0 auto;padding:48px 20px 80px}
+    h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 8px}
+    .lead{color:var(--muted);margin:0 0 28px;max-width:62ch}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    @media (max-width:720px){.grid{grid-template-columns:1fr}}
+    section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+    h2{font-size:15px;margin:0 0 14px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+    label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+    input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--fg)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .row>*{flex:1 1 140px}
+    button.secondary{font:inherit;padding:.6em 1.1em;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+    mrz-scanner-button{--mrz-button-bg:var(--accent)}
+    pre{margin:0;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;max-height:340px;overflow:auto}
+    code{font:13px ui-monospace,monospace;background:color-mix(in srgb,var(--fg) 7%,transparent);padding:2px 5px;border-radius:5px}
+    .note{font-size:13px;color:var(--muted);margin-top:14px}
+    footer{margin-top:40px;font-size:13px;color:var(--muted)}
+    a{color:var(--accent)}
+  </style>
+</head>
+<body>
+<main>
+  <h1>mrz-scanner-web</h1>
+  <p class="lead">
+    Lee la zona MRZ (las líneas con <code>&lt;&lt;&lt;</code>) de cédulas y pasaportes con la cámara del navegador
+    y rellena el formulario. El OCR corre en tu dispositivo: la imagen nunca sale del navegador.
+  </p>
+
+  <div class="grid">
+    <section>
+      <h2>1 · Escanea</h2>
+      <div class="row">
+        <div>
+          <label for="doc">Documento</label>
+          <select id="doc">
+            <option value="card">Cédula / tarjeta de identidad</option>
+            <option value="passport">Pasaporte</option>
+          </select>
+        </div>
+        <div>
+          <label for="locale">Idioma</label>
+          <select id="locale">
+            <option value="es">Español</option>
+            <option value="en">English</option>
+            <option value="pt">Português</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <mrz-scanner-button id="scan" fill="#form" locale="es">Escanear con la cámara</mrz-scanner-button>
+        <button class="secondary" id="sample" type="button">Probar con una imagen de ejemplo</button>
+      </div>
+      <p class="note">
+        Sin cámara a la mano usa «Probar con una imagen de ejemplo»: genera una cédula ficticia y la lee con el mismo motor.
+        Dentro del escáner también puedes subir una foto.
+      </p>
+      <canvas id="preview" width="856" height="540" style="width:100%;border-radius:10px;margin-top:10px;display:none"></canvas>
+    </section>
+
+    <section>
+      <h2>2 · Formulario</h2>
+      <form id="form" onsubmit="return false">
+        <label>Número de documento</label><input data-mrz="idNumber">
+        <div class="row">
+          <div><label>Apellidos</label><input data-mrz="surnames"></div>
+          <div><label>Nombres</label><input data-mrz="givenNames"></div>
+        </div>
+        <div class="row">
+          <div><label>Nacimiento</label><input type="date" data-mrz="birthDate"></div>
+          <div><label>Sexo</label><input data-mrz="sex"></div>
+        </div>
+        <div class="row">
+          <div><label>Nacionalidad</label><input data-mrz="nationality"></div>
+          <div><label>Vence</label><input type="date" data-mrz="expiryDate"></div>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <section style="margin-top:20px">
+    <h2>3 · Resultado (<code>MrzResult</code>)</h2>
+    <pre id="out">—</pre>
+  </section>
+
+  <footer>
+    MIT · <a href="https://github.com/jsebastian696/mrz-scanner-web">GitHub</a> ·
+    <a href="https://www.npmjs.com/package/mrz-scanner-web">npm</a>
+  </footer>
+</main>
+
+<script src="./mrz-scanner.global.js"></script>
+<script>
+  const { scanImage, fillForm } = window.MrzScannerWeb;
+  const btn = document.getElementById('scan');
+  const out = document.getElementById('out');
+  const show = (v) => (out.textContent = typeof v === 'string' ? v : JSON.stringify(v, null, 2));
+
+  document.getElementById('doc').addEventListener('change', (e) => btn.setAttribute('document', e.target.value));
+  document.getElementById('locale').addEventListener('change', (e) => btn.setAttribute('locale', e.target.value));
+  btn.addEventListener('mrz-scan', (e) => show(e.detail));
+  btn.addEventListener('mrz-manual', (e) => show('Ingreso manual (' + (e.detail.error || 'sin error') + ')'));
+  btn.addEventListener('mrz-cancel', () => show('Cancelado'));
+
+  // ---- Synthetic sample: a fake ID card drawn on a canvas (made-up data). ----
+  const VALUES = { '<': 0 };
+  for (let i = 0; i < 10; i++) VALUES[i] = i;
+  for (let i = 0; i < 26; i++) VALUES[String.fromCharCode(65 + i)] = 10 + i;
+  const cd = (s) => String([...s].reduce((sum, ch, i) => sum + VALUES[ch] * [7, 3, 1][i % 3], 0) % 10);
+  const pad = (s, n) => s.padEnd(n, '<').slice(0, n);
+  function sampleMrz() {
+    const doc = '000000012';
+    const l1 = pad('ICCOL' + doc + cd(doc), 30);
+    const head = '880821' + cd('880821') + 'F' + '310130' + cd('310130') + 'COL' + pad('1234567890', 11);
+    const comp = l1.slice(5, 30) + head.slice(0, 7) + head.slice(8, 15) + head.slice(18, 29);
+    return [l1, head + cd(comp), pad('PRUEBA<EJEMPLO<<ANA<MARIA', 30)];
+  }
+  function drawSample(canvas) {
+    const c = canvas.getContext('2d');
+    c.fillStyle = '#f3eee2'; c.fillRect(0, 0, canvas.width, canvas.height);
+    c.fillStyle = '#c9bfa6'; c.fillRect(30, 40, 180, 220);
+    c.fillStyle = '#333'; c.font = '600 22px system-ui'; c.fillText('DOCUMENTO DE EJEMPLO', 240, 80);
+    c.font = '16px system-ui'; c.fillText('Datos ficticios para la demo', 240, 112);
+    c.fillStyle = '#000'; c.font = '600 30px "OCR B","OCR-B","Courier New",Courier,monospace';
+    sampleMrz().forEach((line, i) => c.fillText(line, 40, 400 + i * 44));
+  }
+  document.getElementById('sample').addEventListener('click', async () => {
+    const canvas = document.getElementById('preview');
+    canvas.style.display = 'block';
+    drawSample(canvas);
+    show('Leyendo la imagen de ejemplo… (la primera vez descarga el modelo OCR, ~1,5 MB)');
+    try {
+      const result = await scanImage(canvas);
+      fillForm('#form', result);
+      show(result);
+    } catch (e) {
+      show('Error: ' + (e.code || e.message));
+    }
+  });
+</script>
+</body>
+</html>
