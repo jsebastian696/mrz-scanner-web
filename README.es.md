@@ -7,7 +7,7 @@
 Lee la **MRZ** (las líneas con `<<<`) de cédulas y pasaportes con la cámara del navegador y rellena tu formulario con esos datos.
 El OCR corre **en el dispositivo** con [tesseract.js](https://github.com/naptha/tesseract.js) y un modelo OCR-B: la imagen nunca sale del navegador. Sin servidor ni API key.
 
-**[▶ Demo en vivo](https://jsebastian696.github.io/mrz-scanner-web/?lang=es)** · [English](README.md)
+**▶ Demo en vivo: [Español](https://jsebastian696.github.io/mrz-scanner-web/?lang=es) · [English](https://jsebastian696.github.io/mrz-scanner-web/?lang=en)** · [Read in English](README.md)
 
 - **Listo para usar:** una etiqueta `<script>` y un elemento `<mrz-scanner-button>`, o `openMrzScanner()` desde cualquier framework.
 - **Confiable en video:** lee muchos cuadros y vota carácter por carácter; los dígitos de control ICAO deciden cuándo la lectura es correcta.

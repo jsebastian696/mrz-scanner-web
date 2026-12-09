@@ -7,7 +7,7 @@
 Read the **MRZ** (the lines with `<<<`) of ID cards and passports with the browser camera, and fill your form with it.
 OCR runs **on the device** with [tesseract.js](https://github.com/naptha/tesseract.js) and an OCR-B model — the image never leaves the browser, no server, no API key.
 
-**[▶ Live demo](https://jsebastian696.github.io/mrz-scanner-web/?lang=en)** · [Leer en español](README.es.md)
+**▶ Live demo: [English](https://jsebastian696.github.io/mrz-scanner-web/?lang=en) · [Español](https://jsebastian696.github.io/mrz-scanner-web/?lang=es)** · [Leer en español](README.es.md)
 
 - **Drop-in:** one `<script>` tag and a `<mrz-scanner-button>` element, or `openMrzScanner()` from any framework.
 - **Reliable on video:** reads many frames and votes per character; ICAO check digits decide when a reading is right.
