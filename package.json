@@ -1,6 +1,6 @@
 {
   "name": "mrz-scanner-web",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read the MRZ of ID cards and passports with the browser camera. 100% client-side OCR, no server. Drop-in modal, web component, React hook and a framework-agnostic core.",
   "keywords": [
     "mrz",

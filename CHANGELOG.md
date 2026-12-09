@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-12-09
+
+- Docs: full Spanish README (`README.es.md`), demo links in English and Spanish, bilingual demo. No code changes.
+
 ## 0.1.0 — 2026-12-08
 
 First public release.
