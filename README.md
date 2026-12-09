@@ -7,7 +7,7 @@
 Read the **MRZ** (the lines with `<<<`) of ID cards and passports with the browser camera, and fill your form with it.
 OCR runs **on the device** with [tesseract.js](https://github.com/naptha/tesseract.js) and an OCR-B model — the image never leaves the browser, no server, no API key.
 
-**[▶ Live demo](https://jsebastian696.github.io/mrz-scanner-web/)** · [Español](#español)
+**[▶ Live demo](https://jsebastian696.github.io/mrz-scanner-web/?lang=en)** · [Leer en español](README.es.md)
 
 - **Drop-in:** one `<script>` tag and a `<mrz-scanner-button>` element, or `openMrzScanner()` from any framework.
 - **Reliable on video:** reads many frames and votes per character; ICAO check digits decide when a reading is right.
@@ -186,26 +186,3 @@ Issues and PRs are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Especiall
 
 [MIT](LICENSE) © Juan Sebastian Nieto
 
----
-
-## Español
-
-Lee la **MRZ** (las líneas con `<<<`) de cédulas y pasaportes con la cámara del navegador y rellena tu formulario. El OCR corre **en el dispositivo**: la imagen nunca sale del navegador, sin servidor ni API key.
-
-```html
-<script src="https://cdn.jsdelivr.net/npm/mrz-scanner-web/dist/mrz-scanner.global.js"></script>
-
-<mrz-scanner-button fill="#registro" locale="es">Escanear cédula</mrz-scanner-button>
-
-<form id="registro">
-  <input data-mrz="idNumber">     <!-- número de documento -->
-  <input data-mrz="surnames">     <!-- apellidos -->
-  <input data-mrz="givenNames">   <!-- nombres -->
-  <input data-mrz="birthDate" type="date">
-</form>
-```
-
-- Funciona con la **cédula digital colombiana**: `idNumber` trae el NUIP (el número que usa la persona), no el serial de la tarjeta.
-- También lee pasaportes (`document="passport"`) y cédulas de otros países con MRZ.
-- Si el equipo no tiene cámara, el usuario puede **subir una foto**.
-- La cámara solo funciona en **https** (o `localhost`).
